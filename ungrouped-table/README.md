@@ -54,9 +54,10 @@ A rectangular table with no merged cells or grouping.
 - `sparklines.columns`: Inclusive start and end column names used to create each sparkline. All columns within the specified range are combined into a single sparkline column.
 - `sparklines.title`: Header shown above the sparkline column.
 - `sparklines.colourPalette`: Colour palette used when rendering sparklines.
+- `sparklines.yAxisScale`: `"shared"` (default), `"row"`, `"relative"`, or `"relative-span"`. Relative mode aligns first values; relative-span preserves percentage gradients while centring each row independently. See [scale details](../lib-tables/README.md).
 - `sparklines.yAxisRange`: Controls the Y-axis scale.
   - `"auto"` = calculate from the data.
-  - `[min, max]` = use a fixed scale.
+  - `[min, max]` = use a fixed scale, overriding `yAxisScale`.
 - `sparklines.drawZero`: When `true`, draws a horizontal zero reference line and fills with a shaded area
 
 ### Bars 

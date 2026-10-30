@@ -1,6 +1,6 @@
 import { addSource, getTextColorFromBackground } from "../lib/helpers.js";
 import { addBars } from "../lib-tables/bars.js";
-import { addSparkline } from "../lib-tables/sparklines.js";
+import { addSparkline, createSparklineScales } from "../lib-tables/sparklines.js";
 import { addArrows } from "../lib-tables/arrows.js";
 
 let container = d3.select("#table-container");
@@ -228,56 +228,9 @@ function drawTable() {
         });
     }
 
-    const sparklineSvgWidth = 150;
-    const sparklineSvgHeight = 70;
-    const sparklinePad = 6;
-
-    let sparklineScales = null;
-
-    if (sparklineRange) {
-
-        const allSparklineValues = tableData.flatMap(row =>
-            sparklineRange.cols.map(col => {
-                const raw = (row[col] ?? "").toString().trim();
-                return raw === "" ? null : +raw;
-            })
-        ).filter(v => v !== null && !isNaN(v));
-
-        let yDomain;
-
-        if (
-            Array.isArray(config.sparklines.yAxisRange) &&
-            config.sparklines.yAxisRange.length === 2 &&
-            config.sparklines.yAxisRange.every(v => !isNaN(+v))
-        ) {
-            yDomain = config.sparklines.yAxisRange.map(Number);
-        } else {
-            yDomain = allSparklineValues.length
-                ? d3.extent(allSparklineValues)
-                : [0, 1];
-
-            if (config.sparklines.drawZero) {
-                yDomain[0] = Math.min(yDomain[0], 0);
-                yDomain[1] = Math.max(yDomain[1], 0);
-            }
-        }
-
-        if (yDomain[0] === yDomain[1]) {
-            yDomain[0] -= 1;
-            yDomain[1] += 1;
-        }
-
-        sparklineScales = {
-            width: sparklineSvgWidth,
-            height: sparklineSvgHeight,
-            x: d3.scalePoint()
-                .domain(sparklineRange.cols)
-                .range([sparklinePad, sparklineSvgWidth - sparklinePad]),
-            y: d3.scaleLinear()
-                .domain(yDomain)
-                .range([sparklineSvgHeight - sparklinePad, sparklinePad])
-        };
-    }
+    const sparklineScales = sparklineRange
+        ? createSparklineScales(tableData, sparklineRange.cols, config.sparklines)
+        : null;
 
     /* =========================================================
        SCROLL WRAPPER
