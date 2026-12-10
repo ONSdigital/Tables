@@ -1,0 +1,19 @@
+/* Remove continuous border from group header row */
+.table-scroll thead tr:first-child {
+    border-bottom: 0;
+}
+
+/* Centre group headings */
+.table-scroll thead th.column-group-header {
+    text-align: center;
+    position: relative;
+    border-bottom: 0;
+}
+
+/* Draw separate lines with a gap between groups */
+.table-scroll thead th.column-group-header {
+    background-image: linear-gradient(#666, #666);
+    background-size: calc(100% - 16px) 3px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
