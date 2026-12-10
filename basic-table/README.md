@@ -1,4 +1,4 @@
-# Ungrouped Table
+# Basic Table
 
 A rectangular table with no merged cells or grouping.
 
