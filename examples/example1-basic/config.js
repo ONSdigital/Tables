@@ -9,6 +9,7 @@ config = {
 	"sourceText": "Office for National Statistics",
 	"minColWidth": 40,
 	"maxColWidth": 200,
+	"striped": true,
 	// "boldRows": null,
 	// "fixRowHeight": false, // all rows as tall as largest row
 	////// Visual settings //////

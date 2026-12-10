@@ -22,6 +22,7 @@ A rectangular table with no merged cells or grouping.
 - `sourceText`: Source displayed beneath the table.
 - `minColWidth`: Minimum column width in pixels.
 - `maxColWidth`: Maximum column width in pixels.
+- `striped`: Whether or not to grey every second row. If using complex features like sparklines, bars, or arrows this should be false to help contrast.
 
 ### Category icons
 
