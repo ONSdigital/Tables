@@ -652,13 +652,20 @@ function drawTable() {
 
  pageData.forEach((row, index) => {
  const rowId = `r${start + index + 1}`;
- const tr = tbody.append("tr");
+ const rowBackground = config.striped === true && (start + index) % 2 === 1
+ ? ONScolours.grey5
+ : "white";
+
+ const tr = tbody.append("tr")
+ .style("background-color", rowBackground);
 
 
- tr.append("th")
+tr.append("th")
  .attr("id", rowId)
  .attr("scope", "row")
  .attr("class", "col--text")
+ .style("background-color", rowBackground)
+ .style("padding-left", "2px")
  .text(row[nameColumn]);
 
 
