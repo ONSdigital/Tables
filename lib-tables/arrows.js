@@ -31,9 +31,9 @@ export function addArrows({
                 config.arrowIcons.colourPalette[2];
 
     const arrowSymbol =
-        numVal > 0 ? "<img src='../lib-tables/uparrow.svg' alt='Arrow pointing up' width='12' height='14'>" :
-            numVal < 0 ? "<img src='../lib-tables/downarrow.svg' alt='Arrow pointing down' width='12' height='14'>" :
-                ""
+  numVal > 0 ? `<img src="../lib-tables/uparrow-${config.arrowIcons.colourPalette[1].replace("#", "%23")}.svg" alt="Arrow pointing up" width="12" height="14">` :
+  numVal < 0 ? `<img src="../lib-tables/downarrow-${config.arrowIcons.colourPalette[0].replace("#", "%23")}.svg" alt="Arrow pointing down" width="12" height="14">` :
+  "";
 
     const formattedValue = d3.format(config.arrowIcons.numFormat)(Math.abs(numVal));
 
