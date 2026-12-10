@@ -489,12 +489,21 @@ Renders configured columns as small horizontal bars.
             rows.forEach((row) => {
                 const rowIndex = tableData.indexOf(row);
                 const rowId = `ungrouped-r${rowIndex + 1}`;
-                const tr = tbody.append("tr");
+                const ungroupedIndex = grouped.get(row[groupColumn]).indexOf(row);
+                const rowBackground = config.striped === true && ungroupedIndex % 2 === 1
+                    ? ONScolours.grey5
+                    : "white";
+
+                const tr = tbody.append("tr")
+                    .style("background-color", rowBackground);
+
 
                 tr.append("th")
                     .attr("id", rowId)
                     .attr("scope", "row")
                     .attr("class", "col--text")
+                    .style("background-color", rowBackground)
+                    .style("padding-left", "2px")
                     .text(row[nameColumn]);
 
                 tr.selectAll("td")
@@ -678,13 +687,21 @@ Renders configured columns as small horizontal bars.
             rows.forEach((row) => {
                 const rowIndex = allGroupRows.indexOf(row);
                 const rowId = `${groupId}-r${rowIndex + 1}`;
-                const tr = tbody.append("tr");
+                const rowBackground = config.striped === true && rowIndex % 2 === 1
+                    ? ONScolours.grey5
+                    : "white";
+
+                const tr = tbody.append("tr")
+                    .style("background-color", rowBackground);
+
 
                 tr.append("th")
                     .attr("id", rowId)
                     .attr("scope", "row")
                     .attr("headers", groupId)
                     .attr("class", "col--text")
+                    .style("background-color", rowBackground)
+                    .style("padding-left", "2px")
                     .text(row[nameColumn]);
 
                 tr.selectAll("td")

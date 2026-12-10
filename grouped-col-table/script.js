@@ -425,11 +425,12 @@ function drawTable() {
  const subHeaderRow = thead.append("tr");
 
 
- const corner = headerRow.append("th")
+const corner = headerRow.append("th")
  .attr("scope", "col")
  .attr("rowspan", 2)
  .attr("class", "col--text corner-cell")
- .attr("id", "corner");
+ .attr("id", "corner")
+ .style("background-color", "white");
 
 
  if (config.firstColHeader) {
@@ -652,13 +653,20 @@ function drawTable() {
 
  pageData.forEach((row, index) => {
  const rowId = `r${start + index + 1}`;
- const tr = tbody.append("tr");
+ const rowBackground = config.striped === true && (start + index) % 2 === 1
+ ? ONScolours.grey5
+ : "white";
+
+ const tr = tbody.append("tr")
+ .style("background-color", rowBackground);
 
 
- tr.append("th")
+tr.append("th")
  .attr("id", rowId)
  .attr("scope", "row")
  .attr("class", "col--text")
+ .style("background-color", rowBackground)
+ .style("padding-left", "2px")
  .text(row[nameColumn]);
 
 
