@@ -425,11 +425,12 @@ function drawTable() {
  const subHeaderRow = thead.append("tr");
 
 
- const corner = headerRow.append("th")
+const corner = headerRow.append("th")
  .attr("scope", "col")
  .attr("rowspan", 2)
  .attr("class", "col--text corner-cell")
- .attr("id", "corner");
+ .attr("id", "corner")
+ .style("background-color", "white");
 
 
  if (config.firstColHeader) {
