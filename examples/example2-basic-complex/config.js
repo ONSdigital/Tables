@@ -33,7 +33,8 @@ config = {
 		"columns": ["Change"],
 		"colourPalette": [ONScolours.positive, ONScolours.negative, ONScolours.grey50], // [positive, negative, neutral]
 		"numFormat": ".1f",
-		"suffixText": "pp"
+		"suffixText": "pp",
+		"width": 135 // "auto" or a number
 	},
 	// sparklines 
 	"sparklines": {
