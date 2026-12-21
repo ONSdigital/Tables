@@ -20,22 +20,27 @@ export function addArrows({
     const raw = (d.value ?? "").toString().trim();
     const numVal = raw === "" ? NaN : +raw;
 
+
     const changeText =
         numVal < 0 ? "lower" :
             numVal > 0 ? "higher" :
                 "No change";
+
 
     const arrowColour =
         numVal < 0 ? config.arrowIcons.colourPalette[0] :
             numVal > 0 ? config.arrowIcons.colourPalette[1] :
                 config.arrowIcons.colourPalette[2];
 
+
     const arrowSymbol =
   numVal > 0 ? `<img src="../lib-tables/uparrow-${config.arrowIcons.colourPalette[1].replace("#", "%23")}.svg" alt="Arrow pointing up" width="12" height="14">` :
   numVal < 0 ? `<img src="../lib-tables/downarrow-${config.arrowIcons.colourPalette[0].replace("#", "%23")}.svg" alt="Arrow pointing down" width="12" height="14">` :
   "";
 
+
     const formattedValue = d3.format(config.arrowIcons.numFormat)(Math.abs(numVal));
+
 
     const wrapper = cell.append("span")
         .style("display", "inline-flex")
@@ -45,18 +50,22 @@ export function addArrows({
             "background-color",
             d3.color(arrowColour).copy({ opacity: 0.3 })
         )
-        .style("padding", "8px");
+        .style("padding", "8px")
+        .style("width", config.arrowIcons.width === "auto" ? "auto" : `${config.arrowIcons.width}px`);
+
 
     wrapper.append("span")
         .attr("class", "arrow-icon")
         .attr("aria-hidden", "true")
         .html(arrowSymbol);
 
+
     if (numVal !== 0) {
         wrapper.append("span")
             .style("font-weight", "bold")
             .text(formattedValue + config.arrowIcons.suffixText);
     }
+
 
     wrapper.append("span")
         .text(changeText);
