@@ -273,12 +273,33 @@ Renders configured columns as small horizontal bars.
             yDomain[1] += 1;
         }
 
+
+        const parseDate = d3.timeParse("%d/%m/%Y");
+
+        let xDataType;
+
+        if (parseDate(sparklineRange.cols[0]) !== null) {
+            xDataType = "date";
+        } else {
+            xDataType = "numeric";
+        }
+
+        const xValues = sparklineRange.cols.map(col =>
+            xDataType === "date" ? parseDate(col) : +col
+        );
+
+        const xScale = xDataType === "date"
+            ? d3.scaleTime()
+            : d3.scaleLinear();
+
+        xScale
+            .domain(d3.extent(xValues))
+            .range([sparklinePad, sparklineSvgWidth - sparklinePad]);
+
         sparklineScales = {
             width: sparklineSvgWidth,
             height: sparklineSvgHeight,
-            x: d3.scalePoint()
-                .domain(sparklineRange.cols)
-                .range([sparklinePad, sparklineSvgWidth - sparklinePad]),
+            x: xScale,
             y: d3.scaleLinear()
                 .domain(yDomain)
                 .range([sparklineSvgHeight - sparklinePad, sparklinePad])

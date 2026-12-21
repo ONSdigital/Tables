@@ -204,126 +204,129 @@ function drawTable() {
  --------------------------------------------- */
  let sparklineRange = null;
 
+if (config.sparklines.enabled) {
+    if (Array.isArray(config.sparklines.columns) && config.sparklines.columns.length === 2) {
+        const startIdx = valueColumns.indexOf(config.sparklines.columns[0]);
+        const endIdx = valueColumns.indexOf(config.sparklines.columns[1]);
 
- if (config.sparklines.enabled) {
- if (Array.isArray(config.sparklines.columns) && config.sparklines.columns.length === 2) {
- const startIdx = valueColumns.indexOf(config.sparklines.columns[0]);
- const endIdx = valueColumns.indexOf(config.sparklines.columns[1]);
+        if (startIdx !== -1 && endIdx !== -1) {
+            const lo = Math.min(startIdx, endIdx);
+            const hi = Math.max(startIdx, endIdx);
+            sparklineRange = {
+                startIdx: lo,
+                endIdx: hi,
+                cols: valueColumns.slice(lo, hi + 1)
+            };
+        }
+    }
+}
 
+const sparklineColTitle = config.sparklines.title || "Trend";
 
- if (startIdx !== -1 && endIdx !== -1) {
- const lo = Math.min(startIdx, endIdx);
- const hi = Math.max(startIdx, endIdx);
- sparklineRange = {
- startIdx: lo,
- endIdx: hi,
- cols: valueColumns.slice(lo, hi + 1)
- };
- }
- }
- }
+// columnBlocks: the list of "columns" actually rendered in the
+// table — a normal value column, or (where applicable) a single
+// block representing the whole sparkline range.
+const columnBlocks = [];
 
+for (let i = 0; i < valueColumns.length; i++) {
+    if (sparklineRange && i === sparklineRange.startIdx) {
+        columnBlocks.push({
+            kind: "sparkline",
+            cols: sparklineRange.cols,
+            title: sparklineColTitle
+        });
+        i = sparklineRange.endIdx;
+        continue;
+    }
 
- const sparklineColTitle = config.sparklines.title || "Trend";
+    if (barColumns.includes(valueColumns[i])) {
+        columnBlocks.push({
+            kind: "bar",
+            col: valueColumns[i],
+            type: colTypes[i],
+            i
+        });
+        continue;
+    }
 
+    columnBlocks.push({
+        kind: "value",
+        col: valueColumns[i],
+        type: colTypes[i],
+        i
+    });
+}
 
- // columnBlocks: the list of "columns" actually rendered in the
- // table — a normal value column, or (where applicable) a single
- // block representing the whole sparkline range.
- const columnBlocks = [];
+const sparklineSvgWidth = 150;
+const sparklineSvgHeight = 70;
+const sparklinePad = 6;
 
+let sparklineScales = null;
 
- for (let i = 0; i < valueColumns.length; i++) {
- if (sparklineRange && i === sparklineRange.startIdx) {
- columnBlocks.push({
- kind: "sparkline",
- cols: sparklineRange.cols,
- title: sparklineColTitle
- });
- i = sparklineRange.endIdx;
- continue;
- }
+if (sparklineRange) {
 
+    const allSparklineValues = tableData.flatMap(row =>
+        sparklineRange.cols.map(col => {
+            const raw = (row[col] ?? "").toString().trim();
+            return raw === "" ? null : +raw;
+        })
+    ).filter(v => v !== null && !isNaN(v));
 
- if (barColumns.includes(valueColumns[i])) {
- columnBlocks.push({
- kind: "bar",
- col: valueColumns[i],
- type: colTypes[i],
- i
- });
- continue;
- }
+    let yDomain;
 
+    if (
+        Array.isArray(config.sparklines.yAxisRange) &&
+        config.sparklines.yAxisRange.length === 2 &&
+        config.sparklines.yAxisRange.every(v => !isNaN(+v))
+    ) {
+        yDomain = config.sparklines.yAxisRange.map(Number);
+    } else {
+        yDomain = allSparklineValues.length
+            ? d3.extent(allSparklineValues)
+            : [0, 1];
 
- columnBlocks.push({
- kind: "value",
- col: valueColumns[i],
- type: colTypes[i],
- i
- });
- }
+        if (config.sparklines.drawZero) {
+            yDomain[0] = Math.min(yDomain[0], 0);
+            yDomain[1] = Math.max(yDomain[1], 0);
+        }
+    }
 
+    if (yDomain[0] === yDomain[1]) {
+        yDomain[0] -= 1;
+        yDomain[1] += 1;
+    }
 
- const sparklineSvgWidth = 150;
- const sparklineSvgHeight = 70;
- const sparklinePad = 6;
+    const parseDate = d3.timeParse("%d/%m/%Y");
 
+    let xDataType;
 
- let sparklineScales = null;
+    if (parseDate(sparklineRange.cols[0]) !== null) {
+        xDataType = "date";
+    } else {
+        xDataType = "numeric";
+    }
 
+    const xValues = sparklineRange.cols.map(col =>
+        xDataType === "date" ? parseDate(col) : +col
+    );
 
- if (sparklineRange) {
+    const xScale = xDataType === "date"
+        ? d3.scaleTime()
+        : d3.scaleLinear();
 
+    xScale
+        .domain(d3.extent(xValues))
+        .range([sparklinePad, sparklineSvgWidth - sparklinePad]);
 
- const allSparklineValues = tableData.flatMap(row =>
- sparklineRange.cols.map(col => {
- const raw = (row[col] ?? "").toString().trim();
- return raw === "" ? null : +raw;
- })
- ).filter(v => v !== null && !isNaN(v));
-
-
- let yDomain;
-
-
- if (
- Array.isArray(config.sparklines.yAxisRange) &&
- config.sparklines.yAxisRange.length === 2 &&
- config.sparklines.yAxisRange.every(v => !isNaN(+v))
- ) {
- yDomain = config.sparklines.yAxisRange.map(Number);
- } else {
- yDomain = allSparklineValues.length
- ? d3.extent(allSparklineValues)
- : [0, 1];
-
-
- if (config.sparklines.drawZero) {
- yDomain[0] = Math.min(yDomain[0], 0);
- yDomain[1] = Math.max(yDomain[1], 0);
- }
- }
-
-
- if (yDomain[0] === yDomain[1]) {
- yDomain[0] -= 1;
- yDomain[1] += 1;
- }
-
-
- sparklineScales = {
- width: sparklineSvgWidth,
- height: sparklineSvgHeight,
- x: d3.scalePoint()
- .domain(sparklineRange.cols)
- .range([sparklinePad, sparklineSvgWidth - sparklinePad]),
- y: d3.scaleLinear()
- .domain(yDomain)
- .range([sparklineSvgHeight - sparklinePad, sparklinePad])
- };
- }
-
+    sparklineScales = {
+        width: sparklineSvgWidth,
+        height: sparklineSvgHeight,
+        x: xScale,
+        y: d3.scaleLinear()
+            .domain(yDomain)
+            .range([sparklineSvgHeight - sparklinePad, sparklinePad])
+    };
+}
 
  /* =========================================================
  SCROLL WRAPPER

@@ -1,4 +1,3 @@
-
 /**
  * Draw a sparkline inside a table cell.
  *
@@ -19,7 +18,7 @@
  * @param {Object} params.sparklineScales Precomputed sparkline scales.
  * @param {number} params.sparklineScales.width SVG width.
  * @param {number} params.sparklineScales.height SVG height.
- * @param {d3.ScalePoint} params.sparklineScales.x X scale.
+ * @param {d3.ScaleTime|d3.ScaleLinear} params.sparklineScales.x X scale.
  * @param {d3.ScaleLinear} params.sparklineScales.y Y scale.
  * @returns {void}
  */
@@ -30,6 +29,16 @@ export function addSparkline({
     config,
     sparklineScales
 }) {
+    const parseDate = d3.timeParse("%d/%m/%Y");
+
+    let xDataType;
+
+    if (parseDate(d.cols[0]) !== null) {
+        xDataType = "date";
+    } else {
+        xDataType = "numeric";
+    }
+
     const series = d.cols
         .map(col => {
             const raw = (row[col] ?? "").toString().trim();
@@ -40,33 +49,40 @@ export function addSparkline({
         })
         .filter(p => p.value !== null && !isNaN(p.value));
 
+
     if (!series.length) {
         cell.text(config.nullText);
         return;
     }
+
 
     const svg = cell.append("svg")
         .attr("width", sparklineScales.width)
         .attr("height", sparklineScales.height)
         .attr("aria-hidden", "true");
 
+
     const line = d3.line()
-        .x(d => sparklineScales.x(d.col))
+        .x(d => sparklineScales.x(xDataType === "date" ? parseDate(d.col) : +d.col))
         .y(d => sparklineScales.y(d.value));
+
 
     if (config.sparklines.drawZero) {
         const zeroY = sparklineScales.y(0);
 
+
         const area = d3.area()
-            .x(d => sparklineScales.x(d.col))
+            .x(d => sparklineScales.x(xDataType === "date" ? parseDate(d.col) : +d.col))
             .y0(zeroY)
             .y1(d => sparklineScales.y(d.value));
+
 
         svg.append("path")
             .datum(series)
             .attr("fill", config.sparklines.colourPalette[0])
             .attr("fill-opacity", 0.2)
             .attr("d", area);
+
 
         svg.append("line")
             .attr("x1", sparklineScales.x.range()[0])
@@ -77,6 +93,7 @@ export function addSparkline({
             .attr("stroke-width", 1);
     }
 
+
     svg.append("path")
         .datum(series)
         .attr("fill", "none")
@@ -86,9 +103,11 @@ export function addSparkline({
         .attr("stroke-linejoin", "round")
         .attr("d", line);
 
+
     const descriptionText = series
         .map(v => `${v.col}: ${v.value !== null && !isNaN(v.value) ? v.value : config.nullText}`)
         .join(", ");
+
 
     cell.append("span")
         .attr("class", "visually-hidden")
